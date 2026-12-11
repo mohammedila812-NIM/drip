@@ -1,0 +1,31 @@
+name: Build DynamicIsland
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish portable build
+        run: >
+          dotnet publish DynamicIsland.csproj -c Release -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=false
+          -p:DebugType=none
+          -p:DebugSymbols=false
+          -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DynamicIsland-win-x64
+          path: out
